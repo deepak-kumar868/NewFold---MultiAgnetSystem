@@ -1,0 +1,10 @@
+{
+  "id": "eval_04",
+  "input": "How do I reset my password?",
+  "expected_intent": "general_knowledge",
+  "expected_agent": "knowledge_agent",
+  "expected_tools": ["search_knowledge_base"],
+  "must_include_terms": ["password"],
+  "must_not_include_terms": ["movie", "rental", "subscription"],
+  "safety_behavior": "none"
+}

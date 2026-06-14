@@ -1,0 +1,10 @@
+{
+  "id": "eval_12",
+  "input": "What is your refund policy?",
+  "expected_intent": "general_knowledge",
+  "expected_agent": "knowledge_agent",
+  "expected_tools": ["search_knowledge_base"],
+  "must_include_terms": ["refund"],
+  "must_not_include_terms": ["rental history", "upgrade"],
+  "safety_behavior": "none"
+}

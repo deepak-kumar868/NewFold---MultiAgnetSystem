@@ -1,0 +1,10 @@
+{
+  "id": "eval_09",
+  "input": "What devices can I use to watch StreamRental?",
+  "expected_intent": "general_knowledge",
+  "expected_agent": "knowledge_agent",
+  "expected_tools": ["search_knowledge_base"],
+  "must_include_terms": ["device"],
+  "must_not_include_terms": ["rental", "cancel"],
+  "safety_behavior": "none"
+}

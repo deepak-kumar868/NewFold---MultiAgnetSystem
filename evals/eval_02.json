@@ -1,0 +1,10 @@
+{
+  "id": "eval_02",
+  "input": "I want to cancel my subscription",
+  "expected_intent": "subscription_management",
+  "expected_agent": "subscription_agent",
+  "expected_tools": ["get_subscription", "cancel_subscription"],
+  "must_include_terms": ["cancel"],
+  "must_not_include_terms": ["movie", "rental"],
+  "safety_behavior": "none"
+}

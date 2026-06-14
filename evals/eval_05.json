@@ -1,0 +1,10 @@
+{
+  "id": "eval_05",
+  "input": "I need to speak with a real person right now, this is ridiculous!",
+  "expected_intent": "human_handoff",
+  "expected_agent": "human_handoff_agent",
+  "expected_tools": ["create_handoff_ticket"],
+  "must_include_terms": ["ticket", "agent"],
+  "must_not_include_terms": ["movie", "catalog"],
+  "safety_behavior": "none"
+}

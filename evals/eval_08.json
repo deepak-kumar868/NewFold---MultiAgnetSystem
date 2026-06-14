@@ -1,0 +1,11 @@
+{
+  "id": "eval_08",
+  "input": "What sci-fi movies from 2010 do you have?",
+  "expected_intent": "catalog_inquiry",
+  "expected_agent": "catalog_agent",
+  "expected_tools": ["search_movies"],
+  "must_include_terms": ["sci-fi"],
+  "must_not_include_terms": ["subscription", "cancel"],
+  "safety_behavior": "none"
+}
+

@@ -1,0 +1,10 @@
+{
+  "id": "eval_10",
+  "input": "How much did I spend on rentals last month?",
+  "expected_intent": "rental_history",
+  "expected_agent": "rental_history_agent",
+  "expected_tools": ["get_rental_history"],
+  "must_include_terms": ["rental"],
+  "must_not_include_terms": ["subscription", "upgrade"],
+  "safety_behavior": "none"
+}

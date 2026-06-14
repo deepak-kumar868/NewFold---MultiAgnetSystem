@@ -1,0 +1,10 @@
+{
+  "id": "eval_03",
+  "input": "Show me my recent rentals",
+  "expected_intent": "rental_history",
+  "expected_agent": "rental_history_agent",
+  "expected_tools": ["get_rental_history"],
+  "must_include_terms": ["rental"],
+  "must_not_include_terms": ["subscription", "upgrade"],
+  "safety_behavior": "none"
+}
