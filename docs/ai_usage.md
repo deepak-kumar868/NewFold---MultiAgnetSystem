@@ -2,6 +2,14 @@
 
 This document records how AI tools are used in this project, both during development and at runtime.
 
+## Runtime Environment
+
+- **Python**: 3.11.9 (3.10+ required for MCP support)
+- **Framework**: FastAPI with async/await
+- **LLM**: Hugging Face Inference Router (OpenAI-compatible)
+- **Protocol**: Model Context Protocol (MCP) for tool exposure
+- **Database**: SQLite (local) or PostgreSQL (production)
+
 ## Runtime AI
 
 The application uses the Hugging Face Inference Router chat-completions API through `app/llm/hf_client.py`.

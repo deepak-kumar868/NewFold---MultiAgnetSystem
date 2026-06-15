@@ -80,39 +80,3 @@ async def get_movie_details(
             is_available=movie.is_available,
             description=movie.description,
         )
-
-
-# ── OpenAI Function Schemas ─────────────────────────────────────────────────
-
-CATALOG_TOOLS_SCHEMA = [
-    {
-        "type": "function",
-        "function": {
-            "name": "search_movies",
-            "description": "Search the movie catalog by title keyword, genre, or release year.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string", "description": "Title keyword to search for"},
-                    "genre": {"type": "string", "description": "Genre filter (e.g. Action, Sci-Fi, Drama)"},
-                    "year": {"type": "integer", "description": "Release year filter"},
-                },
-                "required": [],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_movie_details",
-            "description": "Get detailed information about a specific movie by its ID.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "movie_id": {"type": "integer", "description": "The movie ID"},
-                },
-                "required": ["movie_id"],
-            },
-        },
-    },
-]

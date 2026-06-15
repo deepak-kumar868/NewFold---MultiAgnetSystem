@@ -106,23 +106,3 @@ async def search_knowledge_base(
         )
         for article, score in scored[:top_k]
     ]
-
-
-# ── OpenAI Function Schemas ─────────────────────────────────────────────────
-
-KB_TOOLS_SCHEMA = [
-    {
-        "type": "function",
-        "function": {
-            "name": "search_knowledge_base",
-            "description": "Search the support knowledge base for articles answering common questions about the platform.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "query": {"type": "string", "description": "The search query"},
-                },
-                "required": ["query"],
-            },
-        },
-    },
-]

@@ -7,9 +7,9 @@ Tools: create_handoff_ticket
 from __future__ import annotations
 
 from app.agents.base import run_agent_with_tools
-from app.tools.handoff_tool import (
+from app.schemas.contracts import llm_tool_schemas
+from app.orchestration.mcp_adapter import (
     create_handoff_ticket,
-    HANDOFF_TOOLS_SCHEMA,
 )
 
 SYSTEM_PROMPT = """You are a human handoff agent for StreamRental, a movie streaming and rental platform.
@@ -32,6 +32,7 @@ Always use the create_handoff_ticket tool to formally escalate."""
 TOOL_DISPATCH = {
     "create_handoff_ticket": create_handoff_ticket,
 }
+TOOLS_SCHEMA = llm_tool_schemas(["create_handoff_ticket"])
 
 
 async def handle(
@@ -51,7 +52,7 @@ async def handle(
         user_message=contextualized_message,
         conversation_id=conversation_id,
         customer_id=customer_id,
-        tools_schema=HANDOFF_TOOLS_SCHEMA,
+        tools_schema=TOOLS_SCHEMA,
         tool_dispatch=TOOL_DISPATCH,
         intent=intent,
         history=history,

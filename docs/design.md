@@ -2,7 +2,9 @@
 
 ## Overview
 
-The Multi-Agent Support Assistant is an AI customer-support system for **StreamRental**, a fictional movie streaming and rental platform. It uses a triage-and-route agent architecture, typed database-backed tools, SSE streaming, and optional MCP exposure for the same support capabilities.
+The Multi-Agent Support Assistant is an AI customer-support system for **StreamRental**, a fictional movie streaming and rental platform. It uses a triage-and-route agent architecture, typed database-backed tools, SSE streaming, and **Model Context Protocol (MCP)** for exposing support capabilities.
+
+**Requirements**: Python 3.10+ (3.11+ recommended for full MCP support)
 
 The runtime LLM integration is Hugging Face Inference Router with an OpenAI-compatible chat-completions interface. The default model is `Qwen/Qwen2.5-7B-Instruct`, configurable through environment variables.
 
@@ -90,6 +92,15 @@ The Hugging Face router is used through a chat-completions API. Tools are descri
 ### Typed Tool Boundary
 
 Each tool module owns its request and response contract and delegates data access to the repository layer. This keeps agent prompts separate from database details and gives MCP wrappers the same stable surface.
+
+### MCP Integration (On-Demand)
+
+Tools are exposed through the **Model Context Protocol (MCP)** via `app/orchestration/mcp_adapter.py`. The adapter:
+- Spawns MCP server processes on-demand for each tool call (no persistent daemon)
+- Uses stdio transport for MCP communication
+- Returns typed responses compatible with both agents and MCP clients
+- Automatically starts `mcp_server.py` as a subprocess when needed
+- Each tool call gets a fresh MCP server instance, then exits
 
 ### Dual-Layer Guardrails
 

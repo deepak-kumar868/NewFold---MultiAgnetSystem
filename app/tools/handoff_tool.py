@@ -52,25 +52,3 @@ async def create_handoff_ticket(
                 "A human agent will follow up with you shortly."
             ),
         )
-
-
-# ── OpenAI Function Schemas ─────────────────────────────────────────────────
-
-HANDOFF_TOOLS_SCHEMA = [
-    {
-        "type": "function",
-        "function": {
-            "name": "create_handoff_ticket",
-            "description": "Escalate the conversation to a human support agent by creating a support ticket.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "customer_id": {"type": "integer", "description": "The customer ID"},
-                    "summary": {"type": "string", "description": "Brief summary of the issue"},
-                    "reason": {"type": "string", "description": "Reason for escalation"},
-                },
-                "required": ["customer_id", "summary"],
-            },
-        },
-    },
-]

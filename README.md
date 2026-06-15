@@ -26,11 +26,19 @@ Specialist agents can search the movie catalog, answer subscription questions, u
 | Human Handoff | Escalation to human support | `create_handoff_ticket` |
 | Guardrail | Input/output safety checks | None |
 
+## Requirements
+
+- **Python 3.10+** (3.11+ recommended for MCP support)
+- **Hugging Face API token**
+- **SQLite** (default) or **PostgreSQL** (via Docker Compose)
+
 ## Quick Start
 
 ### 1. Install Dependencies
 
 ```bash
+python3.11 -m venv .venv
+source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
@@ -53,7 +61,8 @@ You can create a token at [huggingface.co/settings/tokens](https://huggingface.c
 ### 3. Run the Server
 
 ```bash
-uvicorn app.main:app --reload
+source .venv/bin/activate
+uvicorn app.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 The server starts at [http://localhost:8000](http://localhost:8000). SQLite tables are created and seeded automatically on startup.
@@ -89,22 +98,32 @@ Visit [http://localhost:8000/docs](http://localhost:8000/docs) for Swagger UI.
 ```text
 app/
 ├── api/routes.py               # SSE chat endpoint
-├── agents/
+├── agents/                     # Specialist agents
 │   ├── base.py                 # Shared specialist-agent runner
 │   ├── triage_agent.py         # Intent classification
-│   ├── catalog_agent.py        # Catalog queries
-│   ├── subscription_agent.py   # Subscription actions
-│   ├── rental_history_agent.py # Rental history queries
-│   ├── knowledge_agent.py      # KB search
-│   ├── human_handoff_agent.py  # Escalation
+│   ├── catalog_agent.py        # Movie search and info
+│   ├── subscription_agent.py   # Plan management
+│   ├── rental_history_agent.py # Rental queries
+│   ├── knowledge_agent.py      # FAQ and policies
+│   ├── human_handoff_agent.py  # Human escalation
 │   └── guardrail_agent.py      # Safety checks
 ├── db/                         # SQLAlchemy models, sessions, repository
 ├── guardrails/validator.py     # Guardrail facade
 ├── llm/hf_client.py            # Hugging Face chat client and tool loop
 ├── observability/logger.py     # structlog and token/cost tracking
-├── orchestration/agent_router.py
-├── schemas/                    # Pydantic request/response models
+├── orchestration/
+│   ├── agent_router.py         # Main request flow orchestrator
+│   └── mcp_adapter.py          # MCP client adapter
+├── schemas/
+│   ├── request.py              # Chat request models
+│   ├── response.py             # Chat response models
+│   └── contracts.py            # Tool contracts and schemas
 ├── tools/                      # Typed support tools
+│   ├── catalog_tool.py
+│   ├── subscription_tool.py
+│   ├── rental_tool.py
+│   ├── kb_tool.py
+│   └── handoff_tool.py
 ├── ui.py                       # Browser UI HTML/CSS/JS
 └── main.py                     # FastAPI app entrypoint
 
@@ -146,7 +165,13 @@ The eval runner sends requests through `/api/chat/stream` and checks agent routi
 
 ## MCP Server
 
-The project includes a standalone MCP server exposing support tools:
+The agent runtime calls support tools through an MCP client adapter in
+`app/tools/mcp_adapter.py`. The adapter starts the local MCP server over stdio,
+calls the requested tool, and parses the typed JSON result back into the agent
+flow. The MCP server executes the database-backed Python tools and keeps the
+tool-call logging boundary in one place.
+
+Run the local MCP server for inspection:
 
 ```bash
 mcp dev mcp_server.py
@@ -158,7 +183,12 @@ Or run directly over stdio:
 python3 mcp_server.py
 ```
 
-Install MCP separately if needed, since it is documented but commented out in `requirements.txt`.
+The local MCP server is named `pagila-support-mcp`. Tool contract metadata is
+available as the `support://tool-contracts` resource and includes each tool's
+name, description, input schema, output schema, error behavior, auth
+requirement, ownership boundary, and whether it is database-backed. The server
+exposes multiple database-backed tools, including catalog, subscription, rental,
+and support-ticket tools.
 
 ## Docker
 

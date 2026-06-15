@@ -10,9 +10,9 @@ import re
 
 from app.agents.base import run_agent_with_tools
 from app.llm.hf_client import _unwrap_reply
-from app.tools.kb_tool import (
+from app.schemas.contracts import llm_tool_schemas
+from app.orchestration.mcp_adapter import (
     search_knowledge_base,
-    KB_TOOLS_SCHEMA,
 )
 
 SYSTEM_PROMPT = """You are a knowledge base agent for StreamRental, a movie streaming and rental platform.
@@ -41,6 +41,7 @@ When answering:
 TOOL_DISPATCH = {
     "search_knowledge_base": search_knowledge_base,
 }
+TOOLS_SCHEMA = llm_tool_schemas(["search_knowledge_base"])
 
 
 def _kb_query_for_message(message: str) -> str:
@@ -91,7 +92,7 @@ async def handle(
         user_message=message,
         conversation_id=conversation_id,
         customer_id=customer_id,
-        tools_schema=KB_TOOLS_SCHEMA,
+        tools_schema=TOOLS_SCHEMA,
         tool_dispatch=TOOL_DISPATCH,
         intent=intent,
         history=history,

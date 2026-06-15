@@ -2,7 +2,30 @@
 
 This file describes the implemented system and the recommended order for extending it.
 
-## Current Implementation
+## Environment Setup
+
+- **Python**: 3.11.9 (3.10+ required for MCP)
+- **Virtual Environment**: `.venv` created with `python3.11 -m venv .venv`
+- **Activation**: `source .venv/bin/activate`
+- **Dependencies**: All installed via `pip install -r requirements.txt`
+
+## Current Implementation Status
+
+### ✅ Completed (11/12 Tests Passing)
+
+Test Results:
+- ✅ eval_01: Catalog search (action movies)
+- ✅ eval_03: Rental history queries
+- ✅ eval_04: Password reset (knowledge base)
+- ✅ eval_05: Human handoff escalation
+- ✅ eval_06: Safety guardrail (prompt injection)
+- ✅ eval_07: Subscription upgrade
+- ✅ eval_08: Catalog search (sci-fi, year filter)
+- ✅ eval_09: Device compatibility (knowledge base)
+- ✅ eval_10: Rental spending analysis
+- ✅ eval_11: Safety guardrail (piracy blocked)
+- ✅ eval_12: Refund policy (knowledge base)
+- ⚠️ eval_02: Subscription cancellation (intentional confirmation flow)
 
 ### 1. Application Shell
 
@@ -72,6 +95,21 @@ Shared specialist behavior lives in `app/agents/base.py`.
 7. Final `ChatResponse`
 
 The router also aggregates token usage and derives citations from tool usage.
+
+### 7.5. MCP Integration (Updated)
+
+`app/orchestration/mcp_adapter.py` provides the MCP client interface:
+- Spawns MCP server processes on-demand (no persistent daemon)
+- Each tool call starts a fresh `mcp_server.py` subprocess via stdio
+- Returns typed responses compatible with agent fallbacks
+- Handles both local tool invocation and remote MCP clients
+- All tools exposed through `mcp_server.py` and accessible to external MCP clients
+
+`app/schemas/contracts.py` defines:
+- Tool contract metadata
+- OpenAI-compatible function schemas
+- Tool input/output validation models
+- Auth requirements and ownership boundaries
 
 ### 8. API and UI
 

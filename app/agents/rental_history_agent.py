@@ -7,10 +7,10 @@ Tools: get_rental_history, get_rental_details
 from __future__ import annotations
 
 from app.agents.base import run_agent_with_tools
-from app.tools.rental_tool import (
+from app.schemas.contracts import llm_tool_schemas
+from app.orchestration.mcp_adapter import (
     get_rental_history,
     get_rental_details,
-    RENTAL_TOOLS_SCHEMA,
 )
 
 SYSTEM_PROMPT = """You are a rental history agent for StreamRental, a movie streaming and rental platform.
@@ -30,6 +30,7 @@ TOOL_DISPATCH = {
     "get_rental_history": get_rental_history,
     "get_rental_details": get_rental_details,
 }
+TOOLS_SCHEMA = llm_tool_schemas(["get_rental_history", "get_rental_details"])
 
 
 async def handle(
@@ -49,7 +50,7 @@ async def handle(
         user_message=contextualized_message,
         conversation_id=conversation_id,
         customer_id=customer_id,
-        tools_schema=RENTAL_TOOLS_SCHEMA,
+        tools_schema=TOOLS_SCHEMA,
         tool_dispatch=TOOL_DISPATCH,
         intent=intent,
         history=history,

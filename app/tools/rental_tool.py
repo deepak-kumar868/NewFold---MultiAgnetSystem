@@ -80,38 +80,3 @@ async def get_rental_details(
             returned_at=rental.returned_at.isoformat() if rental.returned_at else None,
             amount=rental.amount,
         )
-
-
-# ── OpenAI Function Schemas ─────────────────────────────────────────────────
-
-RENTAL_TOOLS_SCHEMA = [
-    {
-        "type": "function",
-        "function": {
-            "name": "get_rental_history",
-            "description": "Get the rental history for a customer, showing movies they have rented.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "customer_id": {"type": "integer", "description": "The customer ID"},
-                    "limit": {"type": "integer", "description": "Max number of rentals to return (default 10)"},
-                },
-                "required": ["customer_id"],
-            },
-        },
-    },
-    {
-        "type": "function",
-        "function": {
-            "name": "get_rental_details",
-            "description": "Get detailed information about a specific rental transaction.",
-            "parameters": {
-                "type": "object",
-                "properties": {
-                    "rental_id": {"type": "integer", "description": "The rental ID"},
-                },
-                "required": ["rental_id"],
-            },
-        },
-    },
-]

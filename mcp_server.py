@@ -11,6 +11,7 @@ Usage:
 
 import os
 import sys
+from typing import Any
 
 from dotenv import load_dotenv
 
@@ -22,13 +23,27 @@ sys.path.insert(0, os.path.dirname(__file__))
 from mcp.server.fastmcp import FastMCP
 
 # Initialize MCP server
-mcp = FastMCP("StreamRental Support Tools")
+mcp = FastMCP("pagila-support-mcp")
+
+
+def _json_result(value: Any) -> str:
+    """Serialize tool results for MCP clients."""
+    import json
+
+    if hasattr(value, "model_dump"):
+        return value.model_dump_json()
+    if isinstance(value, list):
+        return json.dumps([
+            item.model_dump() if hasattr(item, "model_dump") else item for item in value
+        ])
+    return json.dumps(value)
 
 
 # ── Catalog Tools ────────────────────────────────────────────────────────────
 
 @mcp.tool()
 async def search_movies(
+    conversation_id: str = "mcp-session",
     query: str = "",
     genre: str = "",
     year: int = 0,
@@ -43,25 +58,16 @@ async def search_movies(
     from app.tools.catalog_tool import search_movies as _search
 
     results = await _search(
-        conversation_id="mcp-session",
+        conversation_id=conversation_id,
         query=query or None,
         genre=genre or None,
         year=year if year > 0 else None,
     )
-    if not results:
-        return "No movies found matching your criteria."
-
-    lines = [f"Found {len(results)} movie(s):\n"]
-    for m in results:
-        lines.append(
-            f"- [{m.id}] {m.title} ({m.year}) | {m.genre} | "
-            f"Rating: {m.rating} | ${m.rental_price}"
-        )
-    return "\n".join(lines)
+    return _json_result(results)
 
 
 @mcp.tool()
-async def get_movie_details(movie_id: int) -> str:
+async def get_movie_details(movie_id: int, conversation_id: str = "mcp-session") -> str:
     """Get detailed information about a specific movie by its ID.
 
     Args:
@@ -69,25 +75,14 @@ async def get_movie_details(movie_id: int) -> str:
     """
     from app.tools.catalog_tool import get_movie_details as _get
 
-    movie = await _get(conversation_id="mcp-session", movie_id=movie_id)
-    if not movie:
-        return f"No movie found with ID {movie_id}."
-
-    return (
-        f"Title: {movie.title}\n"
-        f"Genre: {movie.genre}\n"
-        f"Year: {movie.year}\n"
-        f"Rating: {movie.rating}/10\n"
-        f"Price: ${movie.rental_price}\n"
-        f"Available: {'Yes' if movie.is_available else 'No'}\n"
-        f"Description: {movie.description}"
-    )
+    movie = await _get(conversation_id=conversation_id, movie_id=movie_id)
+    return _json_result(movie)
 
 
 # ── Subscription Tools ──────────────────────────────────────────────────────
 
 @mcp.tool()
-async def get_subscription(customer_id: int) -> str:
+async def get_subscription(customer_id: int, conversation_id: str = "mcp-session") -> str:
     """Get the active subscription details for a customer.
 
     Args:
@@ -95,21 +90,12 @@ async def get_subscription(customer_id: int) -> str:
     """
     from app.tools.subscription_tool import get_subscription as _get
 
-    sub = await _get(conversation_id="mcp-session", customer_id=customer_id)
-    if not sub:
-        return f"No active subscription found for customer {customer_id}."
-
-    return (
-        f"Subscription ID: {sub.id}\n"
-        f"Plan: {sub.plan}\n"
-        f"Status: {sub.status}\n"
-        f"Start Date: {sub.start_date}\n"
-        f"End Date: {sub.end_date or 'N/A'}"
-    )
+    sub = await _get(conversation_id=conversation_id, customer_id=customer_id)
+    return _json_result(sub)
 
 
 @mcp.tool()
-async def cancel_subscription(customer_id: int) -> str:
+async def cancel_subscription(customer_id: int, conversation_id: str = "mcp-session") -> str:
     """Cancel a customer's active subscription.
 
     Args:
@@ -117,12 +103,16 @@ async def cancel_subscription(customer_id: int) -> str:
     """
     from app.tools.subscription_tool import cancel_subscription as _cancel
 
-    result = await _cancel(conversation_id="mcp-session", customer_id=customer_id)
-    return result.message
+    result = await _cancel(conversation_id=conversation_id, customer_id=customer_id)
+    return _json_result(result)
 
 
 @mcp.tool()
-async def upgrade_subscription(customer_id: int, new_plan: str) -> str:
+async def upgrade_subscription(
+    customer_id: int,
+    new_plan: str,
+    conversation_id: str = "mcp-session",
+) -> str:
     """Upgrade a customer's subscription to a new plan.
 
     Args:
@@ -132,15 +122,19 @@ async def upgrade_subscription(customer_id: int, new_plan: str) -> str:
     from app.tools.subscription_tool import upgrade_subscription as _upgrade
 
     result = await _upgrade(
-        conversation_id="mcp-session", customer_id=customer_id, new_plan=new_plan
+        conversation_id=conversation_id, customer_id=customer_id, new_plan=new_plan
     )
-    return result.message
+    return _json_result(result)
 
 
 # ── Rental Tools ─────────────────────────────────────────────────────────────
 
 @mcp.tool()
-async def get_rental_history(customer_id: int, limit: int = 10) -> str:
+async def get_rental_history(
+    customer_id: int,
+    limit: int = 10,
+    conversation_id: str = "mcp-session",
+) -> str:
     """Get the rental history for a customer.
 
     Args:
@@ -150,25 +144,36 @@ async def get_rental_history(customer_id: int, limit: int = 10) -> str:
     from app.tools.rental_tool import get_rental_history as _get
 
     rentals = await _get(
-        conversation_id="mcp-session", customer_id=customer_id, limit=limit
+        conversation_id=conversation_id, customer_id=customer_id, limit=limit
     )
-    if not rentals:
-        return f"No rentals found for customer {customer_id}."
+    return _json_result(rentals)
 
-    lines = [f"Rental history ({len(rentals)} records):\n"]
-    for r in rentals:
-        status = f"Returned: {r.returned_at}" if r.returned_at else "Not returned"
-        lines.append(
-            f"- [{r.id}] {r.movie_title or f'Movie #{r.movie_id}'} | "
-            f"Rented: {r.rented_at} | {status} | ${r.amount}"
-        )
-    return "\n".join(lines)
+
+@mcp.tool()
+async def get_rental_details(
+    rental_id: int,
+    conversation_id: str = "mcp-session",
+) -> str:
+    """Get detailed information about a specific rental transaction.
+
+    Args:
+        rental_id: The rental transaction ID to look up
+        conversation_id: Conversation ID for tool-call logging
+    """
+    from app.tools.rental_tool import get_rental_details as _get
+
+    rental = await _get(conversation_id=conversation_id, rental_id=rental_id)
+    return _json_result(rental)
 
 
 # ── Knowledge Base Tools ─────────────────────────────────────────────────────
 
 @mcp.tool()
-async def search_knowledge_base(query: str) -> str:
+async def search_knowledge_base(
+    query: str,
+    top_k: int = 3,
+    conversation_id: str = "mcp-session",
+) -> str:
     """Search the support knowledge base for articles answering common questions.
 
     Args:
@@ -176,21 +181,18 @@ async def search_knowledge_base(query: str) -> str:
     """
     from app.tools.kb_tool import search_knowledge_base as _search
 
-    results = await _search(conversation_id="mcp-session", query=query)
-    if not results:
-        return "No relevant knowledge base articles found."
-
-    lines = [f"Found {len(results)} article(s):\n"]
-    for article in results:
-        lines.append(f"### {article.title}\n{article.content}\n")
-    return "\n".join(lines)
+    results = await _search(conversation_id=conversation_id, query=query, top_k=top_k)
+    return _json_result(results)
 
 
 # ── Handoff Tools ────────────────────────────────────────────────────────────
 
 @mcp.tool()
 async def create_handoff_ticket(
-    customer_id: int, summary: str, reason: str = ""
+    customer_id: int,
+    summary: str,
+    reason: str = "",
+    conversation_id: str = "mcp-session",
 ) -> str:
     """Escalate to a human support agent by creating a support ticket.
 
@@ -202,12 +204,12 @@ async def create_handoff_ticket(
     from app.tools.handoff_tool import create_handoff_ticket as _create
 
     result = await _create(
-        conversation_id="mcp-session",
+        conversation_id=conversation_id,
         customer_id=customer_id,
         summary=summary,
         reason=reason,
     )
-    return result.message
+    return _json_result(result)
 
 
 # ── MCP Resources ───────────────────────────────────────────────────────────
@@ -227,6 +229,22 @@ StreamRental Subscription Plans:
 3. Premium - $19.99/month
    - 4K streaming, 4 screens, unlimited rentals
 """
+
+
+@mcp.resource("support://tool-contracts")
+def get_tool_contracts() -> str:
+    """Get MCP-ready metadata for every exposed support tool."""
+    import json
+
+    from app.schemas.contracts import tool_contracts_json
+
+    return json.dumps(
+        {
+            "server_name": "pagila-support-mcp",
+            "tools": tool_contracts_json(),
+        },
+        indent=2,
+    )
 
 
 if __name__ == "__main__":

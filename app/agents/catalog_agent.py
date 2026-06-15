@@ -9,10 +9,10 @@ from __future__ import annotations
 import re
 
 from app.agents.base import run_agent_with_tools
-from app.tools.catalog_tool import (
+from app.schemas.contracts import llm_tool_schemas
+from app.orchestration.mcp_adapter import (
     search_movies,
     get_movie_details,
-    CATALOG_TOOLS_SCHEMA,
 )
 
 SYSTEM_PROMPT = """You are a helpful catalog agent for StreamRental, a movie streaming and rental platform.
@@ -33,6 +33,7 @@ TOOL_DISPATCH = {
     "search_movies": search_movies,
     "get_movie_details": get_movie_details,
 }
+TOOLS_SCHEMA = llm_tool_schemas(["search_movies", "get_movie_details"])
 
 
 def _catalog_search_params(message: str) -> dict:
@@ -74,7 +75,7 @@ async def handle(
         user_message=message,
         conversation_id=conversation_id,
         customer_id=customer_id,
-        tools_schema=CATALOG_TOOLS_SCHEMA,
+        tools_schema=TOOLS_SCHEMA,
         tool_dispatch=TOOL_DISPATCH,
         intent=intent,
         history=history,

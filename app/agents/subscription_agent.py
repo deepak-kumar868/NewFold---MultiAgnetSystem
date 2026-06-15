@@ -9,11 +9,11 @@ from __future__ import annotations
 import re
 
 from app.agents.base import run_agent_with_tools
-from app.tools.subscription_tool import (
+from app.schemas.contracts import llm_tool_schemas
+from app.orchestration.mcp_adapter import (
     get_subscription,
     cancel_subscription,
     upgrade_subscription,
-    SUBSCRIPTION_TOOLS_SCHEMA,
 )
 
 SYSTEM_PROMPT = """You are a subscription management agent for StreamRental, a movie streaming and rental platform.
@@ -45,6 +45,9 @@ TOOL_DISPATCH = {
     "cancel_subscription": cancel_subscription,
     "upgrade_subscription": upgrade_subscription,
 }
+TOOLS_SCHEMA = llm_tool_schemas(
+    ["get_subscription", "cancel_subscription", "upgrade_subscription"]
+)
 
 # Patterns that indicate the user has already confirmed a destructive action
 _CONFIRM_PATTERNS = re.compile(
@@ -126,7 +129,7 @@ async def handle(
         user_message=contextualized_message,
         conversation_id=conversation_id,
         customer_id=customer_id,
-        tools_schema=SUBSCRIPTION_TOOLS_SCHEMA,
+        tools_schema=TOOLS_SCHEMA,
         tool_dispatch=TOOL_DISPATCH,
         intent=intent,
         history=history,
